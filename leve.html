@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leve a Teli para casa · Inteli Day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { background: var(--roxo); color: #e0e0e8; }
+  .capa { max-width: 720px; margin: 0 auto; padding: 40px 24px 24px; }
+  .capa img.logo { height: 46px; margin-bottom: 28px; }
+  h1 { font-size: 34px; font-weight: 800; color: var(--branco); letter-spacing: -0.02em; line-height: 1.12; margin: 0 0 12px; }
+  .sub { font-size: 16px; color: #d0d0d8; line-height: 1.5; margin: 0 0 8px; }
+  .data { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--coral); letter-spacing: 0.12em; margin-bottom: 24px; }
+  main { max-width: 720px; margin: 0 auto; padding: 0 24px 60px; display: flex; flex-direction: column; gap: 14px; }
+  .passo { background: var(--roxo-card); border-radius: 14px; padding: 18px 20px; display: flex; gap: 14px; align-items: flex-start; }
+  .passo .n { width: 30px; height: 30px; border-radius: 50%; background: var(--verde); color: var(--roxo); font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .passo h2 { font-size: 17px; font-weight: 700; color: var(--branco); margin: 0 0 5px; }
+  .passo p { font-size: 14px; color: #d0d0d8; line-height: 1.5; margin: 0 0 8px; }
+  .passo a { color: var(--lilas); font-weight: 600; word-break: break-word; }
+  .passo a:hover { color: var(--coral); }
+  .nota { font-size: 13px; color: #9898a8; line-height: 1.55; border-top: 1px solid #4a4560; padding-top: 18px; margin-top: 8px; }
+  .chip { display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--roxo); background: var(--lilas); padding: 3px 8px; border-radius: 6px; margin-bottom: 10px; letter-spacing: 0.06em; }
+</style>
+</head>
+<body>
+<div class="capa">
+  <img class="logo" src="logo-inteli-day-branco.png" alt="inteli DAY">
+  <div class="chip">BYTE BURGER</div>
+  <h1>Leve a Teli para casa</h1>
+  <p class="sub">No Inteli Day você deu vida a uma atendente virtual que consulta pedidos de verdade, em 20 minutos e sem escrever código. Aqui está tudo para refazer, com calma, do zero.</p>
+  <div class="data">29 · AGO · 2026</div>
+</div>
+<main>
+  <div class="passo">
+    <span class="n">1</span>
+    <div>
+      <h2>Crie sua conta no n8n</h2>
+      <p>O plano de teste do n8n Cloud dá algumas semanas de uso, suficiente para brincar bastante. Se preferir rodar na sua máquina, o n8n também roda local via Docker ou npm.</p>
+      <a href="https://n8n.io" target="_blank" rel="noopener">n8n.io</a>
+    </div>
+  </div>
+  <div class="passo">
+    <span class="n">2</span>
+    <div>
+      <h2>Importe o workflow</h2>
+      <p>No n8n: novo workflow, menu <b>...</b>, <b>Import from File</b> (ou from URL). O arquivo <b>teli-gabarito.json</b> vem com as três tools já ligadas; o <b>teli-inicial.json</b> é o que usamos no evento, com a tool de pedidos desconectada para você reconstruir.</p>
+      <a href="teli-gabarito.json" download>teli-gabarito.json</a> · <a href="teli-inicial.json" download>teli-inicial.json</a>
+    </div>
+  </div>
+  <div class="passo">
+    <span class="n">3</span>
+    <div>
+      <h2>Pegue uma chave de modelo</h2>
+      <p>Usamos o OpenRouter, que dá acesso a vários modelos com uma chave só. No node <b>Modelo (OpenRouter)</b>, crie a credencial e escolha o modelo. Trocar de modelo e repetir as mesmas perguntas ensina mais do que parece.</p>
+      <a href="https://openrouter.ai" target="_blank" rel="noopener">openrouter.ai</a>
+    </div>
+  </div>
+  <div class="passo">
+    <span class="n">4</span>
+    <div>
+      <h2>Monte o seu banco de pedidos</h2>
+      <p>O banco do evento é um projeto Supabase gratuito. O arquivo <b>schema.sql</b> cria as tabelas e as funções que as tools chamam. Rode no SQL Editor de um projeto novo e troque a URL nas tools do n8n.</p>
+      <a href="schema.sql" download>schema.sql</a> · <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a>
+    </div>
+  </div>
+  <div class="passo">
+    <span class="n">5</span>
+    <div>
+      <h2>Use a interface, ou faça a sua</h2>
+      <p>O app da Byte Burger, a Central da equipe e o telão estão todos no repositório, em HTML puro. Dá para clonar, mudar a marca e apontar para o seu n8n.</p>
+      <a href="https://github.com/josercf/inteli-day-byte-burger" target="_blank" rel="noopener">github.com/josercf/inteli-day-byte-burger</a>
+    </div>
+  </div>
+  <p class="nota">A Byte Burger é uma hamburgueria fictícia criada para esta atividade. Os pedidos, clientes e reclamações são todos inventados. O que não é inventado: um agente é modelo, papel, regras e ferramentas. Tire qualquer uma das quatro peças e você volta a ter só um chat.</p>
+</main>
+</body>
+</html>

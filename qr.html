@@ -3,30 +3,95 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>QR codes das estações · Byte Burger · Inteli Day</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Space+Mono:wght@700&display=swap">
+<title>Cartões para imprimir · Byte Burger · Inteli Day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap">
 <link rel="stylesheet" href="shared.css">
 <style>
-  body { background: var(--branco); }
-  .top { display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; gap: 16px; }
-  .top p { margin: 0; font-size: 14px; color: var(--secundario); }
-  .folha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 0 32px 32px; }
-  .cartao { border: 2px solid var(--roxo); border-radius: 18px; padding: 22px 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; break-inside: avoid; page-break-inside: avoid; }
-  .cartao .n { font-size: 44px; font-weight: 800; color: var(--roxo); line-height: 1; letter-spacing: -0.03em; }
-  .cartao .l { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--coral); letter-spacing: 0.1em; }
-  .cartao canvas { border-radius: 8px; }
-  .cartao .t { font-size: 15px; font-weight: 700; color: var(--roxo); }
-  .cartao .s { font-size: 11px; color: var(--secundario); line-height: 1.4; }
-  .cartao .u { font-family: var(--mono); font-size: 10px; color: var(--corpo); word-break: break-all; }
-  @media print { .top { display: none; } .folha { padding: 0; gap: 10mm; } .cartao { border-width: 1.5px; } @page { margin: 12mm; } }
+  body { background: var(--cinza); }
+  .barra { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 32px; background: var(--branco); border-bottom: 1px solid var(--cinza-medio); flex-wrap: wrap; }
+  .barra p { margin: 4px 0 0; font-size: 14px; color: var(--secundario); max-width: 640px; }
+  .abas { display: flex; gap: 8px; }
+  .aba { font-size: 13px; font-weight: 700; color: var(--roxo); background: var(--cinza); padding: 9px 16px; border-radius: 999px; }
+  .aba.on { background: var(--roxo); color: var(--branco); }
+  section { padding: 24px 32px 40px; }
+  section.off { display: none; }
+  h2 { font-size: 15px; color: var(--secundario); font-weight: 700; margin: 0 0 14px; }
+
+  /* cartão da mesa: 2 colunas x 2 linhas por A4 retrato */
+  .mesas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .mesa { background: var(--branco); border: 2px solid var(--roxo); border-radius: 18px; padding: 20px 22px; display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; break-inside: avoid; }
+  .mesa img.qr { width: 150px; height: 150px; display: block; }
+  .mesa .topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+  .mesa img.logo { height: 30px; }
+  .mesa .data { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--coral); letter-spacing: 0.1em; text-align: right; line-height: 1.5; }
+  .mesa .num { font-size: 60px; font-weight: 800; color: var(--roxo); line-height: 0.9; letter-spacing: -0.04em; }
+  .mesa .num span { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--secundario); letter-spacing: 0.14em; display: block; margin-bottom: 4px; }
+  .mesa h3 { font-size: 19px; font-weight: 800; color: var(--roxo); margin: 12px 0 4px; letter-spacing: -0.01em; }
+  .mesa p { font-size: 12.5px; color: var(--corpo); margin: 0; line-height: 1.4; }
+  .mesa .url { font-family: var(--mono); font-size: 9.5px; color: var(--secundario); margin-top: 8px; word-break: break-all; }
+
+  /* cartão-lembrança: 2 colunas x 4 linhas por A4 retrato */
+  .lembrancas { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .lembranca { background: var(--roxo); border-radius: 14px; padding: 16px 18px; color: var(--branco); display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; break-inside: avoid; }
+  .lembranca img.logo { height: 26px; margin-bottom: 10px; }
+  .lembranca h3 { font-size: 15px; font-weight: 800; margin: 0 0 6px; line-height: 1.25; letter-spacing: -0.01em; }
+  .lembranca p { font-size: 11px; color: #d0d0d8; margin: 0; line-height: 1.4; }
+  .lembranca .data { font-family: var(--mono); font-size: 9px; font-weight: 700; color: var(--coral); letter-spacing: 0.12em; margin-top: 8px; }
+  .lembranca .qrbox { background: var(--branco); border-radius: 10px; padding: 7px; }
+  .lembranca img.qr { width: 92px; height: 92px; display: block; }
+  .lembranca .cta { font-size: 10px; font-weight: 700; color: var(--roxo); text-align: center; margin-top: 4px; }
+
+  @media print {
+    .barra { display: none; }
+    body { background: #fff; }
+    section { padding: 0; }
+    section.off { display: none; }
+    h2 { display: none; }
+    @page { size: A4; margin: 10mm; }
+
+    /* cartão da mesa: 1 por linha, 2 por folha, grande para ler de longe */
+    .mesas { grid-template-columns: 1fr; gap: 8mm; }
+    .mesa { height: 130mm; padding: 12mm 14mm; gap: 12mm; border-width: 1.5px; }
+    .mesa img.qr { width: 62mm; height: 62mm; }
+    .mesa img.logo { height: 13mm; }
+    .mesa .data { font-size: 11pt; }
+    .mesa .num { font-size: 60pt; }
+    .mesa .num span { font-size: 11pt; }
+    .mesa h3 { font-size: 20pt; margin: 6mm 0 2mm; }
+    .mesa p { font-size: 12pt; }
+    .mesa .url { font-size: 9pt; margin-top: 4mm; }
+
+    /* cartão-lembrança: 10 por folha, tamanho de cartão de visita */
+    .lembrancas { grid-template-columns: repeat(2, 1fr); gap: 5mm; }
+    .lembranca { height: 48mm; padding: 6mm 7mm; gap: 5mm; }
+    .lembranca img.logo { height: 8mm; margin-bottom: 3mm; }
+    .lembranca h3 { font-size: 11.5pt; }
+    .lembranca p { font-size: 8.5pt; }
+    .lembranca .data { font-size: 7.5pt; margin-top: 3mm; }
+    .lembranca img.qr { width: 26mm; height: 26mm; }
+    .lembranca .cta { font-size: 7.5pt; }
+  }
 </style>
 </head>
 <body>
-<div class="top">
-  <div><div class="logo" style="font-size:26px">inteli<i></i></div><p>Uma folha A4 por 6 estações (3 colunas × 2 linhas). Imprima e cole na mesa.</p></div>
-  <button class="btn" onclick="print()">Imprimir</button>
+<div class="barra">
+  <div>
+    <img class="logo" src="logo-inteli-day.png" alt="inteli DAY" style="height:38px">
+    <p id="ajuda">Cartões das mesas: um por estação, com o QR que abre o app do cliente. Cartões-lembrança: para os participantes levarem para casa e refazerem o agente.</p>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center">
+    <div class="abas">
+      <button class="aba on" data-aba="mesas">Cartões das mesas</button>
+      <button class="aba" data-aba="lembrancas">Cartões-lembrança</button>
+    </div>
+    <button class="btn" onclick="print()">Imprimir</button>
+  </div>
 </div>
-<div class="folha" id="folha"></div>
+
+<section id="mesas"><h2>15 cartões, 2 por folha A4</h2><div class="mesas" id="gridMesas"></div></section>
+<section id="lembrancas" class="off"><h2>50 cartões, 10 por folha A4</h2><div class="lembrancas" id="gridLembrancas"></div></section>
+
 <script src="supabase.js"></script>
 <script src="qrcode.min.js"></script>
 <script src="config.js"></script>
@@ -35,18 +100,52 @@
 (async function () {
   const { sb } = window.BBchat;
   const base = location.origin + location.pathname.replace(/qr\.html$/, "");
+  const DATA = "29 · AGO · 2026";
+
+  async function qr(txt, size) {
+    return await QRCode.toDataURL(txt, { width: size, margin: 1, color: { dark: "#2e2640", light: "#ffffff" } });
+  }
+
   const { data } = await sb.from("equipes_publicas").select("id,slug,nome,reserva").order("id");
   const lista = (data || []).filter(e => e.slug !== "demo" && !e.reserva);
-  const folha = document.getElementById("folha");
-  folha.innerHTML = lista.map(e => `<div class="cartao">
-    <div class="l">BYTE BURGER · INTELI DAY</div>
-    <div class="n">${String(e.id).padStart(2, "0")}</div>
-    <canvas id="q${e.id}" width="180" height="180"></canvas>
-    <div class="t">Peça seu lanche aqui</div>
-    <div class="s">Escaneie, monte o pedido e converse com a atendente virtual desta estação.</div>
-    <div class="u">${base}?e=${e.slug}</div>
-  </div>`).join("");
-  lista.forEach(e => QRCode.toCanvas(document.getElementById("q" + e.id), base + "?e=" + e.slug, { width: 180, margin: 1, color: { dark: "#2e2640", light: "#ffffff" } }));
+
+  const mesas = await Promise.all(lista.map(async e => `
+    <div class="mesa">
+      <img class="qr" src="${await qr(base + "?e=" + e.slug, 300)}" alt="QR da estação ${e.id}">
+      <div>
+        <div class="topo">
+          <img class="logo" src="logo-inteli-day.png" alt="inteli DAY">
+          <div class="data">${DATA}<br>BYTE BURGER</div>
+        </div>
+        <div class="num"><span>ESTAÇÃO</span>${String(e.id).padStart(2, "0")}</div>
+        <h3>Peça seu lanche aqui</h3>
+        <p>Aponte a câmera, monte o pedido e converse com a atendente virtual desta mesa. Ela foi construída hoje, ao vivo, pela equipe da estação.</p>
+        <div class="url">${base.replace(/^https?:\/\//, "")}?e=${e.slug}</div>
+      </div>
+    </div>`));
+  document.getElementById("gridMesas").innerHTML = mesas.join("");
+
+  const qrLeve = await qr(base + "leve.html", 260);
+  const cartao = `
+    <div class="lembranca">
+      <div>
+        <img class="logo" src="logo-inteli-day-branco.png" alt="inteli DAY">
+        <h3>Você construiu um agente de IA em 20 minutos.</h3>
+        <p>Leve a Teli para casa: o workflow, o banco e o passo a passo para refazer tudo do zero.</p>
+        <div class="data">${DATA}</div>
+      </div>
+      <div>
+        <div class="qrbox"><img class="qr" src="${qrLeve}" alt="QR para refazer em casa"></div>
+        <div class="cta" style="color:#d0d0d8">refaça em casa</div>
+      </div>
+    </div>`;
+  document.getElementById("gridLembrancas").innerHTML = cartao.repeat(50);
+
+  document.querySelectorAll(".aba").forEach(b => b.addEventListener("click", () => {
+    document.querySelectorAll(".aba").forEach(x => x.classList.toggle("on", x === b));
+    document.getElementById("mesas").classList.toggle("off", b.dataset.aba !== "mesas");
+    document.getElementById("lembrancas").classList.toggle("off", b.dataset.aba !== "lembrancas");
+  }));
 })();
 </script>
 </body>

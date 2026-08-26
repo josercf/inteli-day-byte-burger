@@ -37,9 +37,8 @@ input, select, textarea { font-family: var(--fonte); font-size: 14px; }
 .dot.off { background: var(--cinza-escuro); }
 .dot.err { background: var(--coral); }
 .pill { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--roxo); background: var(--cinza); padding: 8px 14px; border-radius: 999px; }
-.logo { display: inline-flex; align-items: baseline; font-weight: 800; color: var(--roxo); letter-spacing: -0.03em; }
-.logo i { width: 0.27em; height: 0.27em; border-radius: 50%; background: var(--coral); display: inline-block; margin-left: 2px; margin-bottom: 0.55em; }
-.logo.claro { color: var(--branco); }
+.logo { display: block; height: 34px; width: auto; }
+.logo.g { height: 44px; }
 
 /* Chat */
 .chat { display: flex; flex-direction: column; gap: 12px; }
