@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Byte Burger · peça e fale com a Teli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { background: var(--roxo); }
+  .app { max-width: 480px; margin: 0 auto; min-height: 100dvh; background: var(--cinza); display: flex; flex-direction: column; position: relative; }
+  @media (min-width: 520px) { .app { min-height: 100vh; box-shadow: 0 0 60px rgba(0,0,0,0.35); } }
+  header { background: var(--roxo); padding: calc(14px + env(safe-area-inset-top)) 20px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand .ic { width: 36px; height: 36px; border-radius: 10px; background: var(--lilas); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .brand b { font-size: 17px; font-weight: 800; color: var(--branco); letter-spacing: -0.01em; display: block; }
+  .brand small { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #d0d0d8; }
+  .live { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--coral); letter-spacing: 0.08em; padding: 5px 8px; border: 1px solid var(--coral); border-radius: 6px; white-space: nowrap; }
+  .tela { display: none; flex-direction: column; flex-grow: 1; }
+  .tela.ativa { display: flex; }
+  .hero { background: var(--roxo); padding: 6px 20px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .hero h1 { font-size: 24px; font-weight: 800; color: var(--branco); letter-spacing: -0.02em; line-height: 1.1; margin: 0; }
+  .hero p { font-size: 13px; color: #d0d0d8; margin: 0; }
+  .nome { display: flex; align-items: center; gap: 10px; background: var(--roxo-card); border-radius: 12px; padding: 6px 14px; }
+  .nome input { flex-grow: 1; background: transparent; border: 0; color: var(--branco); font-size: 15px; font-weight: 600; outline: none; height: 40px; }
+  .nome input::placeholder { color: #9898a8; font-weight: 500; }
+  .cats { display: flex; gap: 8px; padding: 14px 16px 6px; overflow-x: auto; scrollbar-width: none; }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat { font-size: 12px; font-weight: 600; color: var(--roxo); background: var(--branco); padding: 8px 14px; border-radius: 999px; white-space: nowrap; }
+  .cat.on { background: var(--roxo); color: var(--branco); font-weight: 700; }
+  .lista { display: flex; flex-direction: column; gap: 10px; padding: 8px 16px 120px; }
+  .item { background: var(--branco); border-radius: 14px; padding: 14px; display: flex; gap: 12px; align-items: center; }
+  .item.sel { outline: 2px solid var(--verde); }
+  .thumb { width: 56px; height: 56px; border-radius: 12px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--lilas); }
+  .thumb.v { background: var(--verde); }
+  .nm { font-size: 15px; font-weight: 700; color: var(--roxo); display: flex; align-items: center; gap: 8px; }
+  .veg { font-family: var(--mono); font-size: 9px; font-weight: 700; color: var(--roxo); background: var(--verde); padding: 2px 6px; border-radius: 4px; letter-spacing: 0.06em; }
+  .ds { font-size: 12px; color: var(--secundario); line-height: 1.35; margin-top: 2px; }
+  .pr { font-size: 14px; font-weight: 700; color: var(--roxo); margin-top: 6px; }
+  .add { width: 44px; height: 44px; border-radius: 50%; background: var(--roxo); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .qty { display: flex; align-items: center; gap: 6px; background: var(--cinza); border-radius: 999px; padding: 4px; flex-shrink: 0; }
+  .qty button { width: 34px; height: 34px; border-radius: 50%; background: var(--roxo); display: flex; align-items: center; justify-content: center; }
+  .qty span { font-size: 14px; font-weight: 700; color: var(--roxo); min-width: 16px; text-align: center; }
+  .rodape { position: sticky; bottom: 0; padding: 12px 16px calc(14px + env(safe-area-inset-bottom)); background: var(--branco); border-top: 1px solid var(--cinza-medio); }
+  .cta { width: 100%; display: flex; align-items: center; justify-content: space-between; height: 56px; border-radius: 14px; background: var(--roxo); padding: 0 18px; color: var(--branco); }
+  .cta:disabled { opacity: 0.45; }
+  .cta .l { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--verde); letter-spacing: 0.08em; text-align: left; }
+  .cta .t { font-size: 16px; font-weight: 800; text-align: left; }
+  .cta .r { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 700; }
+  .pedcard { margin: 14px 16px 0; background: var(--branco); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 2px 10px rgba(46,38,64,0.06); }
+  .pedcard .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .pedcard .tt { font-size: 15px; font-weight: 700; color: var(--roxo); }
+  .status { font-size: 12px; font-weight: 700; color: var(--roxo); background: var(--verde); padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+  .status.warn { background: var(--coral); color: var(--branco); }
+  .status.done { background: var(--lilas); }
+  .steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .steps i { height: 6px; border-radius: 3px; background: var(--cinza-medio); display: block; }
+  .steps i.on { background: var(--verde); }
+  .stepl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; font-size: 10px; color: var(--secundario); }
+  .chatwrap { flex-grow: 1; padding: 18px 16px 12px; overflow-y: auto; }
+  .chips { padding: 0 16px 10px; }
+  .sendwrap { padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); background: var(--branco); border-top: 1px solid var(--cinza-medio); position: sticky; bottom: 0; }
+  .aviso { margin: 14px 16px 0; background: var(--branco); border-radius: 14px; padding: 14px 16px; font-size: 13px; color: var(--corpo); line-height: 1.45; display: flex; gap: 10px; align-items: flex-start; }
+  .linkzinho { background: transparent; color: var(--branco); font-size: 12px; font-weight: 600; text-decoration: underline; padding: 0; }
+  .estacoes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 16px; }
+  .estacoes button { background: var(--branco); border-radius: 12px; padding: 16px 8px; font-size: 18px; font-weight: 800; color: var(--roxo); }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2e2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16"/><path d="M5 10a7 7 0 0 1 14 0"/><path d="M4 14h16"/><path d="M5 14v2a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-2"/></svg></div>
+      <div><b>Byte Burger</b><small><span class="dot off" id="hdot"></span><span id="hsub">carregando…</span></small></div>
+    </div>
+    <div class="live">AO VIVO</div>
+  </header>
+
+  <!-- Sem estação: escolher -->
+  <section class="tela" id="t-estacao">
+    <div class="hero"><h1>Qual estação está te atendendo?</h1><p>Toque no número que está na mesa.</p></div>
+    <div class="estacoes" id="estacoes"></div>
+  </section>
+
+  <!-- Pedido -->
+  <section class="tela" id="t-pedido">
+    <div class="hero">
+      <h1>Monte seu pedido</h1>
+      <p>Depois a <span id="nomeAgente1">Teli</span> cuida do resto.</p>
+      <div class="nome">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#90a5e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <input id="nome" placeholder="Seu nome" maxlength="40" autocomplete="given-name">
+      </div>
+    </div>
+    <div class="cats" id="cats"></div>
+    <div class="lista" id="lista"></div>
+    <div class="rodape">
+      <button class="cta" id="btnPedir" disabled>
+        <span><span class="l" id="ctaItens">0 ITENS</span><span class="t" id="ctaTotal">R$ 0,00</span></span>
+        <span class="r">Fazer pedido <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ff4545" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Chat -->
+  <section class="tela" id="t-chat">
+    <div class="pedcard" id="pedcard">
+      <div class="top">
+        <div>
+          <div class="label" id="pedNum">PEDIDO #-</div>
+          <div class="tt" id="pedTit">-</div>
+        </div>
+        <div class="status" id="pedStatus">recebido</div>
+      </div>
+      <div class="steps" id="steps"><i></i><i></i><i></i><i></i></div>
+      <div class="stepl"><div>Recebido</div><div>Em preparo</div><div>Saiu</div><div>Entregue</div></div>
+    </div>
+    <div class="aviso" id="avisoOffline" style="display:none">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#ff4545" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg>
+      <span>A equipe da <b id="avisoEst">estação</b> ainda não conectou a atendente. Seu pedido já está no sistema; assim que a Teli entrar, ela responde aqui.</span>
+    </div>
+    <div class="chatwrap"><div class="chat" id="chat"></div></div>
+    <div class="chips" id="chips"></div>
+    <div class="sendwrap">
+      <form class="sendbar" id="form">
+        <input id="texto" placeholder="Escreva para a Teli" autocomplete="off" maxlength="500">
+        <button type="submit" id="btnEnviar" aria-label="Enviar"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+      </form>
+      <div style="display:flex;justify-content:center;margin-top:8px"><button class="linkzinho" id="btnNovo" style="color:var(--secundario)">Fazer outro pedido</button></div>
+    </div>
+  </section>
+</div>
+
+<script src="supabase.js"></script>
+<script src="config.js"></script>
+<script src="chat.js"></script>
+<script>
+(async function () {
+  const { sb, rid, enviarParaTeli, logMensagem, carregarEquipe, brl, toast } = window.BBchat;
+  const $ = (id) => document.getElementById(id);
+  const svgBurger = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2e2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h16"/><path d="M5 10a7 7 0 0 1 14 0"/><path d="M4 14h16"/><path d="M5 14v2a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-2"/></svg>';
+  const svgSide = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2e2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 20l-2-12h14l-2 12z"/><path d="M9 8V5"/><path d="M12 8V4"/><path d="M15 8V5"/></svg>';
+  const svgDrink = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2e2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l-1.5 17a2 2 0 0 1-2 2h-5a2 2 0 0 1-2-2z"/><path d="M6.5 9h11"/></svg>';
+  const svgSweet = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2e2640" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="2"/><path d="M4 12h16"/><path d="M8 8V5"/><path d="M12 8V4"/><path d="M16 8V5"/></svg>';
+  const icone = (c) => c === "Burgers" ? svgBurger : c === "Acompanhamentos" ? svgSide : c === "Bebidas" ? svgDrink : svgSweet;
+
+  const params = new URLSearchParams(location.search);
+  let slug = (params.get("e") || "").toLowerCase();
+  let equipe = null, cardapio = [], carrinho = {}, pedido = null, sessao = null, catAtual = "Burgers";
+  let enviando = false;
+
+  function mostrar(id) { document.querySelectorAll(".tela").forEach(t => t.classList.remove("ativa")); $(id).classList.add("ativa"); }
+
+  // Sem estação na URL: lista para escolher
+  if (!slug) {
+    const { data } = await sb.from("equipes_publicas").select("slug,nome,reserva").eq("reserva", false).order("id");
+    $("hsub").textContent = "escolha a estação";
+    $("estacoes").innerHTML = (data || []).map(e => `<button data-s="${e.slug}">${e.slug.replace("e", "")}</button>`).join("");
+    $("estacoes").addEventListener("click", (ev) => {
+      const b = ev.target.closest("button"); if (!b) return;
+      location.search = "?e=" + b.dataset.s;
+    });
+    mostrar("t-estacao");
+    return;
+  }
+
+  equipe = await carregarEquipe(slug);
+  if (!equipe) { $("hsub").textContent = "estação não encontrada"; mostrar("t-estacao"); return; }
+  atualizarHeader();
+  $("nomeAgente1").textContent = equipe.agente_nome || "Teli";
+
+  function atualizarHeader() {
+    const on = !!equipe.webhook_url;
+    $("hdot").className = "dot " + (on ? "on" : "off");
+    $("hsub").textContent = (equipe.agente_nome || "Teli") + (on ? " está online" : " ainda offline") + " · " + equipe.nome;
+    $("avisoOffline").style.display = on ? "none" : "flex";
+    $("avisoEst").textContent = equipe.nome;
+    $("texto").placeholder = "Escreva para a " + (equipe.agente_nome || "Teli");
+  }
+
+  // Recarrega a equipe de tempos em tempos (webhook pode ser configurado depois)
+  setInterval(async () => { try { const e = await carregarEquipe(slug); if (e) { equipe = e; atualizarHeader(); } } catch (_) {} }, 12000);
+
+  // Nome salvo
+  $("nome").value = localStorage.getItem("bb_nome") || "";
+  $("nome").addEventListener("input", () => { localStorage.setItem("bb_nome", $("nome").value); atualizarCta(); });
+
+  // Cardápio
+  const { data: itens } = await sb.from("cardapio").select("*").eq("disponivel", true).order("ordem");
+  cardapio = itens || [];
+  const cats = [...new Set(cardapio.map(i => i.categoria))];
+  $("cats").innerHTML = cats.map(c => `<button class="cat ${c === catAtual ? "on" : ""}" data-c="${c}">${c}</button>`).join("");
+  $("cats").addEventListener("click", (ev) => { const b = ev.target.closest(".cat"); if (!b) return; catAtual = b.dataset.c; renderLista(); });
+
+  function renderLista() {
+    document.querySelectorAll(".cat").forEach(b => b.classList.toggle("on", b.dataset.c === catAtual));
+    $("lista").innerHTML = cardapio.filter(i => i.categoria === catAtual).map(i => {
+      const q = carrinho[i.id] || 0;
+      return `<div class="item ${q ? "sel" : ""}" data-id="${i.id}">
+        <div class="thumb ${i.vegetariano ? "v" : ""}">${icone(i.categoria)}</div>
+        <div style="flex-grow:1;min-width:0">
+          <div class="nm">${i.nome}${i.vegetariano ? '<span class="veg">VEG</span>' : ""}</div>
+          <div class="ds">${i.descricao}</div>
+          <div class="pr">${brl(i.preco)}</div>
+        </div>
+        ${q ? `<div class="qty"><button data-a="-" aria-label="menos"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14"/></svg></button><span>${q}</span><button data-a="+" aria-label="mais"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button></div>`
+           : `<button class="add" data-a="+" aria-label="adicionar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>`}
+      </div>`;
+    }).join("");
+    atualizarCta();
+  }
+  $("lista").addEventListener("click", (ev) => {
+    const b = ev.target.closest("button[data-a]"); if (!b) return;
+    const id = Number(b.closest(".item").dataset.id);
+    carrinho[id] = Math.max(0, (carrinho[id] || 0) + (b.dataset.a === "+" ? 1 : -1));
+    if (!carrinho[id]) delete carrinho[id];
+    renderLista();
+  });
+  function atualizarCta() {
+    const n = Object.values(carrinho).reduce((a, b) => a + b, 0);
+    const total = Object.entries(carrinho).reduce((a, [id, q]) => a + q * Number(cardapio.find(i => i.id == id).preco), 0);
+    $("ctaItens").textContent = n + (n === 1 ? " ITEM" : " ITENS");
+    $("ctaTotal").textContent = brl(total);
+    $("btnPedir").disabled = !(n > 0 && $("nome").value.trim().length >= 2);
+  }
+  renderLista();
+  mostrar("t-pedido");
+
+  // Fazer pedido
+  $("btnPedir").addEventListener("click", async () => {
+    $("btnPedir").disabled = true;
+    const nome = $("nome").value.trim();
+    const linhas = Object.entries(carrinho).map(([id, q]) => { const i = cardapio.find(x => x.id == id); return { nome: i.nome, qtd: q, preco: Number(i.preco) }; });
+    const total = linhas.reduce((a, l) => a + l.qtd * l.preco, 0);
+    const { data, error } = await sb.from("pedidos").insert({ equipe_id: equipe.id, cliente_nome: nome, itens: linhas, total: total.toFixed(2) }).select().single();
+    if (error) { toast("Não consegui registrar o pedido. Tente de novo."); $("btnPedir").disabled = false; return; }
+    pedido = data;
+    sessao = `${slug}-${pedido.numero}-${rid()}`;
+    abrirChat();
+  });
+
+  // Chat
+  function abrirChat() {
+    $("chat").innerHTML = "";
+    $("pedNum").textContent = "PEDIDO #" + pedido.numero;
+    $("pedTit").textContent = pedido.cliente_nome + " · " + pedido.itens.map(l => (l.qtd > 1 ? l.qtd + "× " : "") + l.nome).join(" + ");
+    atualizarStatus("recebido");
+    $("chips").innerHTML = window.BB.RAPIDAS.map(t => `<button class="chip">${t}</button>`).join("");
+    mostrar("t-chat");
+    bolha("t", `Oi, ${pedido.cliente_nome}! Eu sou a ${equipe.agente_nome || "Teli"}, da Byte Burger. Seu pedido #${pedido.numero} acabou de entrar. Quer saber o status ou tirar alguma dúvida?`, true);
+    pollStatus();
+  }
+  async function pollStatus() {
+    if (!pedido) return;
+    try {
+      const { data } = await sb.from("pedidos_status").select("status").eq("numero", pedido.numero).maybeSingle();
+      if (data) atualizarStatus(data.status);
+    } catch (_) {}
+    setTimeout(pollStatus, 15000);
+  }
+  function atualizarStatus(s) {
+    const ordem = ["recebido", "em preparo", "saiu para entrega", "entregue"];
+    const idx = ordem.indexOf(s);
+    const el = $("pedStatus"); el.textContent = s; el.className = "status" + (s === "atrasado" || s === "cancelado" ? " warn" : s === "entregue" ? " done" : "");
+    [...$("steps").children].forEach((i, k) => i.classList.toggle("on", idx >= 0 ? k <= idx : s === "atrasado" ? k <= 2 : false));
+  }
+  function bolha(tipo, texto, local) {
+    const wrap = document.createElement("div"); wrap.className = "msg fade" + (tipo === "u" ? " user" : "");
+    if (tipo === "t") wrap.innerHTML = `<div class="avatar">${(equipe.agente_nome || "T")[0].toUpperCase()}</div><div class="bubble t"></div>`;
+    else if (tipo === "u") wrap.innerHTML = `<div class="bubble u"></div>`;
+    else wrap.innerHTML = `<div class="bubble s"></div>`;
+    wrap.querySelector(".bubble").textContent = texto;
+    $("chat").appendChild(wrap); rolar();
+    if (!local && tipo !== "s") return;
+    return wrap;
+  }
+  function digitando(on) {
+    let el = $("typing");
+    if (on && !el) { el = document.createElement("div"); el.id = "typing"; el.className = "msg fade"; el.innerHTML = `<div class="avatar">${(equipe.agente_nome || "T")[0].toUpperCase()}</div><div class="typing"><i></i><i></i><i></i></div>`; $("chat").appendChild(el); rolar(); }
+    if (!on && el) el.remove();
+  }
+  function rolar() { const w = document.querySelector(".chatwrap"); w.scrollTop = w.scrollHeight; }
+
+  async function enviar(texto) {
+    texto = (texto || "").trim(); if (!texto || enviando) return;
+    enviando = true; $("btnEnviar").disabled = true; $("texto").value = "";
+    bolha("u", texto);
+    logMensagem({ equipe_id: equipe.id, sessao, pedido_numero: pedido.numero, papel: "cliente", conteudo: texto, origem: "cliente" });
+    if (!equipe.webhook_url) {
+      bolha("s", `A ${equipe.agente_nome || "Teli"} da ${equipe.nome} ainda não foi conectada pela equipe. Tente de novo em instantes.`);
+      enviando = false; $("btnEnviar").disabled = false; return;
+    }
+    digitando(true);
+    try {
+      const r = await enviarParaTeli(equipe.webhook_url, { sessionId: sessao, texto, metadata: { cliente: pedido.cliente_nome, pedido: pedido.numero, equipe: slug } });
+      digitando(false);
+      bolha("t", r.texto);
+      logMensagem({ equipe_id: equipe.id, sessao, pedido_numero: pedido.numero, papel: "agente", conteudo: r.texto, modelo: equipe.modelo, latencia_ms: r.latencia, origem: "cliente" });
+    } catch (e) {
+      digitando(false);
+      bolha("s", "A atendente não respondeu: " + e.message);
+      logMensagem({ equipe_id: equipe.id, sessao, pedido_numero: pedido.numero, papel: "sistema", conteudo: "erro: " + e.message, modelo: equipe.modelo, origem: "cliente" });
+    }
+    enviando = false; $("btnEnviar").disabled = false; $("texto").focus();
+  }
+  $("form").addEventListener("submit", (ev) => { ev.preventDefault(); enviar($("texto").value); });
+  $("chips").addEventListener("click", (ev) => { const b = ev.target.closest(".chip"); if (b) enviar(b.textContent); });
+  $("btnNovo").addEventListener("click", () => { carrinho = {}; pedido = null; renderLista(); mostrar("t-pedido"); window.scrollTo(0, 0); });
+})();
+</script>
+</body>
+</html>

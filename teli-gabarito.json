@@ -1,0 +1,267 @@
+{
+  "name": "Teli · Byte Burger (gabarito)",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "options": {
+          "allowedOrigins": "*",
+          "responseMode": "lastNode"
+        }
+      },
+      "id": "d0bda335-ecb7-5714-a89f-e9c4211612e8",
+      "name": "Chat Trigger",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "byteburger-teli"
+    },
+    {
+      "parameters": {
+        "promptType": "auto",
+        "options": {
+          "systemMessage": "=Você é a Teli, atendente virtual da Byte Burger, uma hamburgueria de delivery.\n\n## Quem está falando com você\n- Nome do cliente: {{ $json.metadata.cliente }}\n- Número do pedido atual: {{ $json.metadata.pedido }}\nSe o número do pedido for 0 ou vazio, o cliente ainda não fez pedido nesta conversa. Pergunte o número se ele quiser saber de um pedido.\n\n## Como você fala\n- Português do Brasil, tom simpático e direto, frases curtas.\n- Chame o cliente pelo nome.\n- Emojis: no máximo um por mensagem.\n- Nunca invente informação. Se não souber, diga que vai verificar com a loja.\n\n## Regras da casa\n1. Para qualquer pergunta sobre status, itens, valor ou horário de um pedido, use a ferramenta consultar_pedido antes de responder. Nunca chute o status.\n2. Se o pedido estiver \"atrasado\", peça desculpas uma vez e informe a previsão que veio da ferramenta.\n3. Se o pedido estiver \"cancelado\", explique que o valor é estornado em até 5 dias úteis.\n4. Para perguntas sobre o cardápio (o que tem, preço, opção vegetariana), use a ferramenta ver_cardapio.\n5. Não prometa prazo menor que 30 minutos para pedidos novos.\n6. Você não faz pedidos nem altera pedidos: para isso, o cliente usa o app.\n\n## O que você não faz\n- Não fala de outras marcas de hambúrguer.\n- Não dá conselhos médicos ou nutricionais além de dizer se um item é vegetariano."
+        }
+      },
+      "id": "b81da7e6-e911-52f1-aadf-9f9baf05741f",
+      "name": "Teli (AI Agent)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-4o-mini",
+        "options": {}
+      },
+      "id": "cd25c231-57d4-54d8-8002-80aefe781f4c",
+      "name": "Modelo (OpenRouter)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        200,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "id": "40ad455e-5bfd-5eb7-aa3d-53fcb58165ae",
+      "name": "Memória",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        380,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Lista o cardápio da Byte Burger: nome, descrição, preço, categoria e se é vegetariano. Use para qualquer pergunta sobre o que a loja vende.",
+        "url": "https://vyvpuojzczgkslpaqmxx.supabase.co/rest/v1/cardapio",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "select",
+              "value": "nome,descricao,preco,categoria,vegetariano"
+            },
+            {
+              "name": "disponivel",
+              "value": "eq.true"
+            },
+            {
+              "name": "order",
+              "value": "ordem"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ5dnB1b2p6Y3pna3NscGFxbXh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3NTExOTYsImV4cCI6MjEwMzMyNzE5Nn0.t3rtnURp3WFX0RqTaBNMEdjL7k79nUYiLsDj8q-nLQI"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "003b750c-a767-5d04-b93e-81efc37d5606",
+      "name": "ver_cardapio",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        560,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Consulta um pedido pelo número e devolve status, itens, valor, horário e previsão de entrega. Use sempre que o cliente perguntar sobre um pedido.",
+        "url": "https://vyvpuojzczgkslpaqmxx.supabase.co/rest/v1/rpc/consultar_pedido",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "numero",
+              "value": "={{ $fromAI('numero', 'Número do pedido que o cliente quer consultar', 'number') }}"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ5dnB1b2p6Y3pna3NscGFxbXh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3NTExOTYsImV4cCI6MjEwMzMyNzE5Nn0.t3rtnURp3WFX0RqTaBNMEdjL7k79nUYiLsDj8q-nLQI"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "57f73a77-ca34-5a18-8c3c-66f5d28c6b22",
+      "name": "consultar_pedido",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        760,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "toolDescription": "Registra uma reclamação ou ocorrência sobre um pedido e devolve um protocolo. Use quando o cliente quiser reclamar, relatar item errado, atraso ou pedir reembolso.",
+        "method": "POST",
+        "url": "https://vyvpuojzczgkslpaqmxx.supabase.co/rest/v1/rpc/registrar_ocorrencia",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZ5dnB1b2p6Y3pna3NscGFxbXh4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3NTExOTYsImV4cCI6MjEwMzMyNzE5Nn0.t3rtnURp3WFX0RqTaBNMEdjL7k79nUYiLsDj8q-nLQI"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ numero: $fromAI('numero', 'Número do pedido', 'number'), tipo: $fromAI('tipo', 'Tipo da ocorrência: atraso, item errado, item faltando, qualidade, reembolso ou outro', 'string'), descricao: $fromAI('descricao', 'Resumo em uma frase do que o cliente relatou', 'string') }) }}",
+        "options": {}
+      },
+      "id": "a4fa0583-bf16-569b-9ff1-573771254ca7",
+      "name": "registrar_ocorrencia",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.2,
+      "position": [
+        960,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Byte Burger · Teli (gabarito)\nWorkflow completo com as três tools ligadas. Use para demonstrar no telão e como plano B.",
+        "width": 460,
+        "height": 160,
+        "color": 6
+      },
+      "id": "4d2f67b5-5d63-5bd8-a1fa-aca874985270",
+      "name": "Nota 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        60
+      ]
+    }
+  ],
+  "connections": {
+    "Chat Trigger": {
+      "main": [
+        [
+          {
+            "node": "Teli (AI Agent)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Modelo (OpenRouter)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Teli (AI Agent)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Memória": {
+      "ai_memory": [
+        [
+          {
+            "node": "Teli (AI Agent)",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ver_cardapio": {
+      "ai_tool": [
+        [
+          {
+            "node": "Teli (AI Agent)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_pedido": {
+      "ai_tool": [
+        [
+          {
+            "node": "Teli (AI Agent)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "registrar_ocorrencia": {
+      "ai_tool": [
+        [
+          {
+            "node": "Teli (AI Agent)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "active": false,
+  "pinData": {},
+  "versionId": "6be9c8c4-849c-495a-b846-b1390f60cdb3",
+  "meta": {
+    "instanceId": "byteburger"
+  },
+  "tags": []
+}

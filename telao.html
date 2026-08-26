@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Telão · Byte Burger · Inteli Day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { background: var(--roxo); color: #e0e0e8; min-height: 100vh; display: flex; flex-direction: column; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 26px 44px 18px; }
+  .hl { display: flex; align-items: center; gap: 22px; }
+  .sep { width: 1px; height: 30px; background: #6a6a7a; }
+  h1 { font-size: 22px; font-weight: 800; color: var(--branco); letter-spacing: -0.01em; margin: 0; }
+  .clock { font-family: var(--mono); font-size: 14px; color: #d0d0d8; display: flex; align-items: center; gap: 14px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; padding: 0 44px; }
+  .kpi { background: var(--roxo-card); border-radius: 16px; padding: 18px 22px; display: flex; flex-direction: column; gap: 6px; }
+  .kpi b { font-size: 40px; font-weight: 800; color: var(--branco); letter-spacing: -0.03em; line-height: 1; }
+  .kpi b small { font-size: 20px; color: #9898a8; font-weight: 600; }
+  .kpi span { font-size: 13px; color: #9898a8; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 24px; padding: 20px 44px 28px; flex-grow: 1; min-height: 0; }
+  .grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; align-content: start; }
+  .st { background: var(--roxo-card); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-height: 130px; cursor: pointer; transition: transform 0.15s; border: 2px solid transparent; }
+  .st:hover { transform: translateY(-2px); }
+  .st.off { opacity: 0.5; }
+  .st.err { border-color: var(--coral); }
+  .st.sel { border-color: var(--lilas); }
+  .st .id { font-size: 18px; font-weight: 800; color: var(--branco); }
+  .st .m { font-family: var(--mono); font-size: 10px; color: #d0d0d8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .st .c { font-size: 12px; color: #9898a8; }
+  .st .nm { font-size: 12px; color: var(--verde); font-weight: 700; }
+  .segs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: auto; }
+  .segs i { height: 5px; border-radius: 3px; background: #4a4560; display: block; }
+  .segs i.on { background: var(--verde); }
+  .feed { background: var(--roxo-card); border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; min-height: 0; }
+  .feedhead { display: flex; align-items: center; justify-content: space-between; }
+  .feedlist { display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+  .f { display: flex; gap: 10px; align-items: flex-start; }
+  .tag { font-family: var(--mono); font-size: 10px; font-weight: 700; padding: 4px 7px; border-radius: 6px; flex-shrink: 0; margin-top: 2px; white-space: nowrap; }
+  .tag.c { background: var(--lilas); color: var(--roxo); }
+  .tag.a { background: var(--verde); color: var(--roxo); }
+  .tag.e { background: var(--coral); color: var(--branco); }
+  .who { font-size: 11px; color: #9898a8; margin-bottom: 2px; }
+  .txt { font-size: 13px; line-height: 1.45; color: #e0e0e8; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .hint { font-size: 11px; color: #6a6a7a; text-align: center; padding-bottom: 10px; }
+  @media (max-width: 1100px) { main { grid-template-columns: 1fr; } .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<header>
+  <div class="hl">
+    <div class="logo claro" style="font-size:30px">inteli<i></i></div>
+    <div class="sep"></div>
+    <div><div class="label">Inteli Day · ao vivo</div><h1 id="titulo">Byte Burger: 15 atendentes, um telão</h1></div>
+  </div>
+  <div class="clock"><span id="filtro" style="color:var(--lilas);font-weight:700;cursor:pointer;display:none">ver todas as estações</span><span id="clock">--:--:--</span></div>
+</header>
+<div class="kpis">
+  <div class="kpi"><b id="kCon">0<small> / 15</small></b><span>estações conectadas</span></div>
+  <div class="kpi"><b id="kMsg">0</b><span>mensagens trocadas</span></div>
+  <div class="kpi"><b id="kPed">0</b><span>pedidos feitos por clientes</span></div>
+  <div class="kpi"><b id="kLat">-<small> s</small></b><span>resposta média das atendentes</span></div>
+</div>
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="feed">
+    <div class="feedhead"><div class="label" id="feedTit">Conversas agora</div><span class="dot off" id="rtdot" title="verde: tempo real ligado"></span></div>
+    <div class="feedlist" id="feed"></div>
+  </div>
+</main>
+<div class="hint">clique numa estação para filtrar · F para tela cheia</div>
+
+<script src="supabase.js"></script>
+<script src="config.js"></script>
+<script src="chat.js"></script>
+<script>
+(async function () {
+  const { sb, formatarModelo } = window.BBchat;
+  const $ = (id) => document.getElementById(id);
+  let equipes = [], mensagens = [], pedidos = 0, filtroId = null;
+
+  setInterval(() => { $("clock").textContent = new Date().toLocaleTimeString("pt-BR"); }, 1000);
+  document.addEventListener("keydown", (e) => { if (e.key.toLowerCase() === "f") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } });
+
+  async function carregarEquipes() {
+    const { data } = await sb.from("equipes_publicas").select("*").order("id");
+    equipes = (data || []).filter(e => e.slug !== "demo");
+    render();
+  }
+  async function carregarMensagens() {
+    const { data } = await sb.from("mensagens").select("id,equipe_id,pedido_numero,papel,conteudo,modelo,latencia_ms,origem,criado_em,sessao").order("id", { ascending: false }).limit(2000);
+    mensagens = (data || []).reverse();
+    render();
+  }
+  async function carregarPedidos() {
+    const { count } = await sb.from("pedidos").select("*", { count: "exact", head: true }).gte("numero", 1000);
+    pedidos = count || 0; renderKpis();
+  }
+
+  // Realtime
+  sb.channel("telao")
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "mensagens" }, (p) => { if (mensagens.some(m => m.id === p.new.id)) return; mensagens.push(p.new); if (mensagens.length > 3000) mensagens.shift(); render(); piscar(); })
+    .on("postgres_changes", { event: "INSERT", schema: "public", table: "pedidos" }, () => { pedidos++; renderKpis(); })
+    .subscribe((status) => { $("rtdot").className = "dot " + (status === "SUBSCRIBED" ? "on" : "off"); });
+  function piscar() { const d = $("rtdot"); d.style.transform = "scale(1.6)"; setTimeout(() => d.style.transform = "", 200); }
+
+  function statsDe(id) {
+    const ms = mensagens.filter(m => m.equipe_id === id);
+    const ag = ms.filter(m => m.papel === "agente");
+    const lat = ag.filter(m => m.latencia_ms).map(m => m.latencia_ms);
+    const ultimo = ms[ms.length - 1];
+    return { total: ms.length, atendidas: ag.length, lat: lat.length ? lat.reduce((a, b) => a + b, 0) / lat.length : null, erro: ultimo && ultimo.papel === "sistema" };
+  }
+
+  function renderKpis() {
+    const ativas = equipes.filter(e => !e.reserva);
+    const con = equipes.filter(e => e.webhook_url).length;
+    $("kCon").innerHTML = con + `<small> / ${ativas.length}</small>`;
+    $("kMsg").textContent = mensagens.filter(m => m.papel !== "sistema").length;
+    $("kPed").textContent = pedidos;
+    const lat = mensagens.filter(m => m.papel === "agente" && m.latencia_ms).map(m => m.latencia_ms);
+    $("kLat").innerHTML = (lat.length ? (lat.reduce((a, b) => a + b, 0) / lat.length / 1000).toFixed(1) : "-") + "<small> s</small>";
+  }
+
+  function render() {
+    renderKpis();
+    const visiveis = equipes.filter(e => !e.reserva || e.webhook_url);
+    $("grid").innerHTML = visiveis.map(e => {
+      const s = statsDe(e.id); const on = !!e.webhook_url;
+      const segs = [1,2,3,4,5].map(n => `<i class="${n <= (e.missao || 0) ? "on" : ""}"></i>`).join("");
+      return `<div class="st ${on ? "" : "off"} ${s.erro ? "err" : ""} ${filtroId === e.id ? "sel" : ""}" data-id="${e.id}">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="id">${String(e.id).padStart(2, "0")}</span><span class="dot ${s.erro ? "err" : on ? "on" : "off"}"></span></div>
+        ${e.agente_nome && e.agente_nome !== "Teli" ? `<div class="nm">${e.agente_nome}</div>` : ""}
+        <div class="m">${on ? formatarModelo(e.modelo) : "sem conexão"}</div>
+        <div class="c">${on ? `${s.atendidas} msgs${s.lat ? " · " + (s.lat / 1000).toFixed(1) + " s" : ""}${s.erro ? " · erro" : ""}` : "aguardando URL"}</div>
+        <div class="segs">${segs}</div>
+        <div class="c" style="font-size:11px">missão ${e.missao || 0} de 5</div>
+      </div>`;
+    }).join("");
+    renderFeed();
+  }
+
+  function renderFeed() {
+    const lista = mensagens.filter(m => !filtroId || m.equipe_id === filtroId).slice(-9).reverse();
+    $("feed").innerHTML = lista.map(m => {
+      const e = equipes.find(x => x.id === m.equipe_id); const tag = "E" + String(m.equipe_id).padStart(2, "0");
+      const nome = e ? (e.agente_nome || "Teli") : "Teli";
+      const cls = m.papel === "agente" ? "a" : m.papel === "sistema" ? "e" : "c";
+      const who = m.papel === "agente" ? `${nome} · ${formatarModelo(m.modelo) || ""}${m.latencia_ms ? " · " + (m.latencia_ms / 1000).toFixed(1) + " s" : ""}`
+        : m.papel === "sistema" ? "erro" : `cliente${m.pedido_numero ? ", pedido #" + m.pedido_numero : ""}${m.origem === "central" ? " · teste" : ""}`;
+      return `<div class="f"><span class="tag ${cls}">${tag}${m.papel === "agente" ? " · " + nome : ""}</span><div style="min-width:0"><div class="who">${who}</div><div class="txt"></div></div></div>`;
+    }).join("");
+    [...$("feed").querySelectorAll(".txt")].forEach((el, i) => el.textContent = lista[i].conteudo);
+    $("feedTit").textContent = filtroId ? "Conversas da estação " + String(filtroId).padStart(2, "0") : "Conversas agora";
+    $("filtro").style.display = filtroId ? "inline" : "none";
+  }
+  $("grid").addEventListener("click", (ev) => { const t = ev.target.closest(".st"); if (!t) return; const id = Number(t.dataset.id); filtroId = filtroId === id ? null : id; render(); });
+  $("filtro").addEventListener("click", () => { filtroId = null; render(); });
+
+  // Reserva: se o realtime não entrar (Wi-Fi bloqueando websocket), busca as novas por polling
+  async function buscarNovas() {
+    const ultimo = mensagens.length ? mensagens[mensagens.length - 1].id : 0;
+    const { data } = await sb.from("mensagens").select("id,equipe_id,pedido_numero,papel,conteudo,modelo,latencia_ms,origem,criado_em,sessao").gt("id", ultimo).order("id").limit(200);
+    if (data && data.length) {
+      const ids = new Set(mensagens.map(m => m.id));
+      const novas = data.filter(m => !ids.has(m.id));
+      if (novas.length) { mensagens.push(...novas); render(); piscar(); }
+    }
+  }
+  await Promise.all([carregarEquipes(), carregarMensagens(), carregarPedidos()]);
+  setInterval(carregarEquipes, 5000);
+  setInterval(carregarPedidos, 30000);
+  setInterval(buscarNovas, 4000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central da equipe · Byte Burger · Inteli Day</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+  header { display: flex; align-items: center; justify-content: space-between; padding: 0 40px; height: 72px; background: var(--branco); border-bottom: 1px solid var(--cinza-medio); gap: 16px; }
+  .hl { display: flex; align-items: center; gap: 22px; }
+  .sep { width: 1px; height: 28px; background: var(--cinza-medio); }
+  .hr { display: flex; align-items: center; gap: 14px; }
+  .badge { font-size: 14px; font-weight: 800; color: var(--branco); background: var(--roxo); padding: 9px 16px; border-radius: 10px; }
+  main { display: grid; grid-template-columns: 340px minmax(0, 1fr) 440px; gap: 24px; padding: 28px 40px 40px; }
+  @media (max-width: 1280px) { main { grid-template-columns: 300px minmax(0, 1fr); } .col3 { grid-column: 1 / -1; } }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 16px; } header { padding: 0 16px; } .hl .sub { display: none; } }
+  .mission { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 12px; background: var(--branco); }
+  .mission.atual { outline: 2px solid var(--lilas); }
+  .check { width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: var(--cinza); color: var(--secundario); font-size: 12px; font-weight: 800; cursor: pointer; }
+  .check.ok { background: var(--verde); color: var(--roxo); }
+  .check.atual { background: var(--lilas); color: var(--roxo); }
+  .mtitle { font-size: 14px; font-weight: 700; color: var(--roxo); }
+  .mdesc { font-size: 12px; color: var(--secundario); line-height: 1.4; margin-top: 2px; }
+  .testes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .testes button { font-size: 11px; font-weight: 600; color: var(--roxo); background: var(--cinza); padding: 5px 9px; border-radius: 999px; }
+  .testes button:hover { background: var(--lilas); }
+  .marcar { margin-top: 8px; font-size: 12px; font-weight: 700; color: var(--roxo); background: transparent; text-decoration: underline; padding: 0; }
+  .models { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .model { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--cinza-medio); background: var(--branco); text-align: left; }
+  .model.on { border-color: var(--roxo); background: var(--roxo); }
+  .model .n { font-size: 13px; font-weight: 700; color: var(--roxo); word-break: break-all; }
+  .model .d { font-size: 11px; color: var(--secundario); }
+  .model.on .n { color: var(--branco); } .model.on .d { color: #d0d0d8; }
+  .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .stats b { font-size: 28px; font-weight: 800; color: var(--roxo); display: block; }
+  .stats span { font-size: 12px; color: var(--secundario); }
+  .chatcard { padding: 0; overflow: hidden; display: flex; flex-direction: column; min-height: 640px; }
+  .chathead { display: flex; align-items: center; justify-content: space-between; padding: 18px 22px; border-bottom: 1px solid var(--cinza-medio); gap: 10px; }
+  .chatbody { flex-grow: 1; padding: 20px 22px; overflow-y: auto; background: var(--cinza); max-height: 520px; }
+  .chatbody .bubble.t { background: var(--branco); }
+  .chatfoot { padding: 14px 18px; border-top: 1px solid var(--cinza-medio); display: flex; flex-direction: column; gap: 8px; }
+  .status-line { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--corpo); line-height: 1.4; }
+  .status-line.err { color: #8a1f1f; }
+  .login { position: fixed; inset: 0; background: var(--roxo); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 40; }
+  .loginbox { background: var(--branco); border-radius: 20px; padding: 32px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; }
+  .loginbox h1 { font-size: 24px; font-weight: 800; color: var(--roxo); margin: 0; letter-spacing: -0.02em; }
+  .loginbox p { margin: 0; font-size: 14px; color: var(--secundario); line-height: 1.45; }
+  select.input { appearance: auto; }
+  .qrbox { display: flex; gap: 18px; align-items: center; }
+  .qrbox canvas { border-radius: 10px; background: #fff; }
+  .link { font-family: var(--mono); font-size: 12px; color: var(--corpo); word-break: break-all; }
+  .modal { position: fixed; inset: 0; background: var(--roxo); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; z-index: 60; cursor: pointer; }
+  .modal.on { display: flex; }
+  .modal h2 { color: var(--branco); font-size: 40px; margin: 0; font-weight: 800; letter-spacing: -0.02em; text-align: center; }
+  .modal p { color: #d0d0d8; font-size: 18px; margin: 0; }
+  .modal canvas { border-radius: 16px; background: #fff; padding: 12px; }
+</style>
+</head>
+<body>
+<div class="login" id="login">
+  <form class="loginbox" id="formLogin">
+    <div class="logo" style="font-size:28px">inteli<i></i></div>
+    <h1>Central da equipe</h1>
+    <p>Escolha a sua estação e digite o PIN que está na folha da mesa.</p>
+    <select class="input" id="selEstacao" required></select>
+    <input class="input" id="pin" placeholder="PIN de 4 dígitos" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required>
+    <button class="btn" type="submit" id="btnEntrar">Entrar</button>
+    <div class="status-line err" id="loginErro" style="display:none"></div>
+  </form>
+</div>
+
+<header>
+  <div class="hl">
+    <div class="logo" style="font-size:26px">inteli<i></i></div>
+    <div class="sep"></div>
+    <div class="sub"><div class="label" id="evento"></div><div style="font-size:15px;font-weight:700;color:var(--roxo)">Byte Burger · Central da equipe</div></div>
+  </div>
+  <div class="hr">
+    <div class="pill"><span class="dot off" id="condot"></span><span id="contxt">sem conexão</span></div>
+    <div class="badge" id="badge">Estação</div>
+    <button class="btn sec" id="btnSair" style="height:38px;padding:0 14px">Sair</button>
+  </div>
+</header>
+
+<main>
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px 6px">
+      <h2 class="h2">Missões</h2>
+      <div class="mono" id="progresso" style="font-size:11px;font-weight:700;color:var(--roxo);background:var(--verde);padding:4px 8px;border-radius:6px">0 / 5</div>
+    </div>
+    <div id="missoes"></div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:18px;min-width:0">
+    <div class="card">
+      <div class="label">Conexão</div>
+      <h2 class="h2">URL do chat da <span id="nomeAgH">Teli</span></h2>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <input class="input mono" id="url" style="flex:1 1 320px;font-size:12px" placeholder="https://SEU-N8N.app.n8n.cloud/webhook/xxxx/chat">
+        <button class="btn" id="btnSalvar">Salvar e testar</button>
+      </div>
+      <div class="status-line" id="urlStatus"><span class="dot off"></span><span>Cole a URL que aparece no node Chat Trigger (com o workflow ativado) e clique em Salvar e testar.</span></div>
+    </div>
+
+    <div class="card">
+      <div class="label">Modelo em uso</div>
+      <h2 class="h2">Qual cérebro a <span id="nomeAgM">Teli</span> está usando?</h2>
+      <div class="models" id="modelos"></div>
+      <div style="font-size:12px;color:var(--secundario)">Troque o modelo no node OpenRouter Chat Model do n8n e marque aqui o mesmo modelo, para o telão registrar a comparação.</div>
+    </div>
+
+    <div class="card">
+      <div class="label">Sua atendente</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <input class="input" id="agnome" style="flex:1 1 200px" placeholder="Nome da atendente" maxlength="24">
+        <button class="btn sec" id="btnNome">Salvar nome</button>
+      </div>
+      <div class="stats">
+        <div><b id="stMsgs">0</b><span>mensagens atendidas</span></div>
+        <div><b id="stLat">-</b><span>tempo médio de resposta</span></div>
+        <div><b id="stPed">0</b><span>pedidos feitos por clientes</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="label">Seus clientes</div>
+      <div class="qrbox">
+        <canvas id="qr" width="120" height="120"></canvas>
+        <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+          <div style="font-size:14px;color:var(--corpo);line-height:1.45">Quem escanear esse código faz um pedido e conversa com a sua atendente. Mostre em tela cheia para a mesa vizinha testar.</div>
+          <div class="link" id="linkCliente"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn sec" id="btnQr" style="height:38px">Mostrar QR em tela cheia</button>
+            <a class="btn sec" id="abrirCliente" style="height:38px;text-decoration:none" target="_blank">Abrir tela do cliente</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card chatcard col3">
+    <div class="chathead">
+      <div><div class="label">Teste rápido</div><div style="font-size:16px;font-weight:700;color:var(--roxo)">Fale com a sua <span id="nomeAgC">Teli</span></div></div>
+      <select class="input" id="selPedido" style="width:auto;height:38px;font-size:12px"></select>
+    </div>
+    <div class="chatbody"><div class="chat" id="chat"></div></div>
+    <div class="chatfoot">
+      <form class="sendbar" id="form">
+        <input id="texto" placeholder="Mensagem de teste" autocomplete="off" maxlength="500">
+        <button type="submit" id="btnEnviar" aria-label="Enviar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></button>
+      </form>
+      <div style="font-size:11px;color:var(--secundario)">As mensagens de teste também aparecem no telão, marcadas como teste.</div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="modal">
+  <h2 id="modalTit">Estação</h2>
+  <canvas id="qrGrande" width="360" height="360"></canvas>
+  <p>Escaneie, faça seu pedido e fale com a atendente desta mesa.</p>
+  <p style="font-size:13px;color:#9898a8">toque para fechar</p>
+</div>
+
+<script src="supabase.js"></script>
+<script src="qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="chat.js"></script>
+<script>
+(async function () {
+  const cfg = window.BB;
+  const { sb, rid, checarUrl, enviarParaTeli, logMensagem, carregarEquipe, toast } = window.BBchat;
+  const $ = (id) => document.getElementById(id);
+  $("evento").textContent = cfg.EVENTO;
+  let equipe = null, pin = null, sessao = null, enviando = false;
+  const pedidosTeste = [
+    { n: 901, t: "901 · Mariana · atrasado" }, { n: 902, t: "902 · Carlos · saiu p/ entrega" },
+    { n: 903, t: "903 · Ana Beatriz · em preparo" }, { n: 904, t: "904 · Rafael · entregue" },
+    { n: 905, t: "905 · Júlia · cancelado" }, { n: 906, t: "906 · Pedro · recebido" }, { n: 0, t: "sem pedido" }
+  ];
+  $("selPedido").innerHTML = pedidosTeste.map(p => `<option value="${p.n}">${p.t}</option>`).join("");
+
+  // Login
+  const { data: lista } = await sb.from("equipes_publicas").select("slug,nome,reserva").order("id");
+  $("selEstacao").innerHTML = (lista || []).filter(e => e.slug !== "demo").map(e => `<option value="${e.slug}">${e.nome}</option>`).join("") + `<option value="demo">Telão (demo do facilitador)</option>`;
+  const salvo = JSON.parse(localStorage.getItem("bb_central") || "null");
+  if (salvo) { $("selEstacao").value = salvo.slug; $("pin").value = salvo.pin; }
+  $("formLogin").addEventListener("submit", async (ev) => {
+    ev.preventDefault(); $("btnEntrar").disabled = true; $("loginErro").style.display = "none";
+    const { data, error } = await sb.rpc("entrar_equipe", { p_slug: $("selEstacao").value, p_pin: $("pin").value.trim() });
+    $("btnEntrar").disabled = false;
+    if (error || !data || !data.ok) { $("loginErro").textContent = (data && data.erro) || "Não deu para entrar. Tente de novo."; $("loginErro").style.display = "flex"; return; }
+    equipe = data.equipe; pin = $("pin").value.trim();
+    localStorage.setItem("bb_central", JSON.stringify({ slug: equipe.slug, pin }));
+    $("login").style.display = "none";
+    iniciar();
+  });
+  if (salvo) $("formLogin").requestSubmit();
+
+  $("btnSair").addEventListener("click", () => { localStorage.removeItem("bb_central"); location.reload(); });
+
+  async function config(campos) {
+    const { data, error } = await sb.rpc("configurar_equipe", { p_slug: equipe.slug, p_pin: pin, ...campos });
+    if (error || !data || !data.ok) { toast((data && data.erro) || "Não consegui salvar."); return null; }
+    equipe = data.equipe; render(); return equipe;
+  }
+
+  function iniciar() {
+    render();
+    sessao = `${equipe.slug}-central-${rid()}`;
+    renderMissoes(); renderModelos(); renderQr(); carregarStats();
+    setInterval(carregarStats, 10000);
+    bolha("t", `Oi! Aqui é o chat de teste da ${equipe.nome}. Escolha um pedido de exemplo no seletor acima e mande uma mensagem.`);
+  }
+
+  function render() {
+    const nome = equipe.agente_nome || "Teli";
+    $("badge").textContent = equipe.nome;
+    ["nomeAgH", "nomeAgM", "nomeAgC"].forEach(id => $(id).textContent = nome);
+    $("agnome").value = nome;
+    if (document.activeElement !== $("url")) $("url").value = equipe.webhook_url || "";
+    const on = !!equipe.webhook_url;
+    $("condot").className = "dot " + (on ? "on" : "off");
+    $("contxt").textContent = on ? nome + " conectada" : "sem conexão";
+    $("progresso").textContent = (equipe.missao || 0) + " / 5";
+    document.querySelectorAll(".model").forEach(b => b.classList.toggle("on", b.dataset.id === equipe.modelo));
+    renderMissoes();
+  }
+
+  // Missões
+  function renderMissoes() {
+    const feita = equipe.missao || 0;
+    $("missoes").innerHTML = cfg.MISSOES.map(m => {
+      const ok = m.n <= feita, atual = m.n === feita + 1;
+      return `<div class="mission ${atual ? "atual" : ""}" style="margin-bottom:10px">
+        <div class="check ${ok ? "ok" : atual ? "atual" : ""}" data-n="${m.n}" title="${ok ? "Desmarcar" : "Marcar como feita"}">${ok ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2e2640" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>' : m.n}</div>
+        <div style="min-width:0">
+          <div class="mtitle">${m.n}. ${m.titulo}</div>
+          <div class="mdesc">${m.desc}</div>
+          ${atual || ok ? `<div class="testes">${m.testes.map(t => `<button data-t="${t.replace(/"/g, "&quot;")}">${t}</button>`).join("")}</div>` : ""}
+          ${atual ? `<button class="marcar" data-n="${m.n}">Marcar missão ${m.n} como feita</button>` : ""}
+        </div>
+      </div>`;
+    }).join("");
+  }
+  $("missoes").addEventListener("click", async (ev) => {
+    const t = ev.target.closest("button[data-t]"); if (t) { enviar(t.dataset.t); return; }
+    const c = ev.target.closest(".check, .marcar"); if (!c) return;
+    const n = Number(c.dataset.n); const feita = equipe.missao || 0;
+    const nova = n <= feita ? n - 1 : n;
+    await config({ p_missao: nova });
+    if (nova > feita) toast("Missão " + nova + " concluída!");
+  });
+
+  // Modelos
+  function renderModelos() {
+    $("modelos").innerHTML = cfg.MODELOS.map(m => `<button class="model ${m.id === equipe.modelo ? "on" : ""}" data-id="${m.id}"><span class="n">${m.nome}</span><span class="d">${m.nota}</span></button>`).join("");
+  }
+  $("modelos").addEventListener("click", async (ev) => { const b = ev.target.closest(".model"); if (!b) return; await config({ p_modelo: b.dataset.id }); toast("Modelo registrado: " + b.dataset.id.split("/").pop()); });
+
+  // Nome
+  $("btnNome").addEventListener("click", async () => { const n = $("agnome").value.trim(); if (n.length < 2) return; await config({ p_agente_nome: n }); toast("Atendente agora se chama " + n); });
+
+  // URL
+  $("btnSalvar").addEventListener("click", async () => {
+    const url = $("url").value.trim();
+    const chk = checarUrl(url);
+    const st = $("urlStatus");
+    if (!chk.ok) { st.className = "status-line err"; st.innerHTML = `<span class="dot err"></span><span>${chk.motivo}</span>`; return; }
+    $("btnSalvar").disabled = true;
+    st.className = "status-line"; st.innerHTML = `<span class="dot off"></span><span>Testando a conexão…</span>`;
+    try {
+      const r = await enviarParaTeli(url, { sessionId: `${equipe.slug}-ping-${rid()}`, texto: "oi! responda em uma frase curta quem é você.", metadata: { cliente: "Teste da Central", pedido: 0, equipe: equipe.slug } });
+      await config({ p_webhook_url: url });
+      st.className = "status-line"; st.innerHTML = `<span class="dot on"></span><span>Respondeu em ${(r.latencia / 1000).toFixed(1)} s: "${r.texto.slice(0, 120)}${r.texto.length > 120 ? "…" : ""}"${chk.aviso ? " · " + chk.aviso : ""}</span>`;
+      toast("Conectada! Missão 1 no papo.");
+      if ((equipe.missao || 0) < 1) await config({ p_missao: 1 });
+    } catch (e) {
+      st.className = "status-line err"; st.innerHTML = `<span class="dot err"></span><span>${e.message}</span>`;
+    }
+    $("btnSalvar").disabled = false;
+  });
+
+  // QR
+  function linkCliente() { return location.origin + location.pathname.replace(/equipe\.html$/, "") + "?e=" + equipe.slug; }
+  function renderQr() {
+    const link = linkCliente();
+    $("linkCliente").textContent = link; $("abrirCliente").href = link;
+    QRCode.toCanvas($("qr"), link, { width: 120, margin: 1, color: { dark: "#2e2640", light: "#ffffff" } });
+    QRCode.toCanvas($("qrGrande"), link, { width: 360, margin: 1, color: { dark: "#2e2640", light: "#ffffff" } });
+    $("modalTit").textContent = equipe.nome + " · Byte Burger";
+  }
+  $("btnQr").addEventListener("click", () => $("modal").classList.add("on"));
+  $("modal").addEventListener("click", () => $("modal").classList.remove("on"));
+
+  // Stats
+  async function carregarStats() {
+    try {
+      const { count: msgs } = await sb.from("mensagens").select("*", { count: "exact", head: true }).eq("equipe_id", equipe.id).eq("papel", "agente");
+      const { data: lat } = await sb.from("mensagens").select("latencia_ms").eq("equipe_id", equipe.id).eq("papel", "agente").not("latencia_ms", "is", null).order("id", { ascending: false }).limit(30);
+      const { count: ped } = await sb.from("pedidos").select("*", { count: "exact", head: true }).eq("equipe_id", equipe.id);
+      $("stMsgs").textContent = msgs || 0; $("stPed").textContent = ped || 0;
+      const l = (lat || []).map(x => x.latencia_ms);
+      $("stLat").textContent = l.length ? (l.reduce((a, b) => a + b, 0) / l.length / 1000).toFixed(1) + " s" : "-";
+    } catch (_) {}
+  }
+
+  // Chat de teste
+  function bolha(tipo, texto) {
+    const wrap = document.createElement("div"); wrap.className = "msg fade" + (tipo === "u" ? " user" : "");
+    if (tipo === "t") wrap.innerHTML = `<div class="avatar">${(equipe.agente_nome || "T")[0].toUpperCase()}</div><div class="bubble t"></div>`;
+    else if (tipo === "u") wrap.innerHTML = `<div class="bubble u"></div>`;
+    else wrap.innerHTML = `<div class="bubble s"></div>`;
+    wrap.querySelector(".bubble").textContent = texto;
+    $("chat").appendChild(wrap); rolar();
+  }
+  function digitando(on) {
+    let el = $("typing");
+    if (on && !el) { el = document.createElement("div"); el.id = "typing"; el.className = "msg"; el.innerHTML = `<div class="avatar">${(equipe.agente_nome || "T")[0].toUpperCase()}</div><div class="typing"><i></i><i></i><i></i></div>`; $("chat").appendChild(el); rolar(); }
+    if (!on && el) el.remove();
+  }
+  function rolar() { const w = document.querySelector(".chatbody"); w.scrollTop = w.scrollHeight; }
+  async function enviar(texto) {
+    texto = (texto || "").trim(); if (!texto || enviando) return;
+    if (!equipe.webhook_url) { bolha("s", "Cole a URL do chat e clique em Salvar e testar antes de conversar."); return; }
+    enviando = true; $("btnEnviar").disabled = true; $("texto").value = "";
+    const numero = Number($("selPedido").value) || null;
+    const clienteNome = numero ? (pedidosTeste.find(p => p.n === numero).t.split(" · ")[1]) : "Visitante";
+    bolha("u", texto);
+    logMensagem({ equipe_id: equipe.id, sessao, pedido_numero: numero, papel: "cliente", conteudo: texto, origem: "central" });
+    digitando(true);
+    try {
+      const r = await enviarParaTeli(equipe.webhook_url, { sessionId: sessao + "-" + (numero || 0), texto, metadata: { cliente: clienteNome, pedido: numero || 0, equipe: equipe.slug } });
+      digitando(false); bolha("t", r.texto);
+      logMensagem({ equipe_id: equipe.id, sessao, pedido_numero: numero, papel: "agente", conteudo: r.texto, modelo: equipe.modelo, latencia_ms: r.latencia, origem: "central" });
+    } catch (e) {
+      digitando(false); bolha("s", e.message);
+      logMensagem({ equipe_id: equipe.id, sessao, pedido_numero: numero, papel: "sistema", conteudo: "erro: " + e.message, modelo: equipe.modelo, origem: "central" });
+    }
+    enviando = false; $("btnEnviar").disabled = false; $("texto").focus(); carregarStats();
+  }
+  $("form").addEventListener("submit", (ev) => { ev.preventDefault(); enviar($("texto").value); });
+})();
+</script>
+</body>
+</html>

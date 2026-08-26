@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR codes das estações · Byte Burger · Inteli Day</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Space+Mono:wght@700&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+  body { background: var(--branco); }
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 20px 32px; gap: 16px; }
+  .top p { margin: 0; font-size: 14px; color: var(--secundario); }
+  .folha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; padding: 0 32px 32px; }
+  .cartao { border: 2px solid var(--roxo); border-radius: 18px; padding: 22px 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; break-inside: avoid; page-break-inside: avoid; }
+  .cartao .n { font-size: 44px; font-weight: 800; color: var(--roxo); line-height: 1; letter-spacing: -0.03em; }
+  .cartao .l { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--coral); letter-spacing: 0.1em; }
+  .cartao canvas { border-radius: 8px; }
+  .cartao .t { font-size: 15px; font-weight: 700; color: var(--roxo); }
+  .cartao .s { font-size: 11px; color: var(--secundario); line-height: 1.4; }
+  .cartao .u { font-family: var(--mono); font-size: 10px; color: var(--corpo); word-break: break-all; }
+  @media print { .top { display: none; } .folha { padding: 0; gap: 10mm; } .cartao { border-width: 1.5px; } @page { margin: 12mm; } }
+</style>
+</head>
+<body>
+<div class="top">
+  <div><div class="logo" style="font-size:26px">inteli<i></i></div><p>Uma folha A4 por 6 estações (3 colunas × 2 linhas). Imprima e cole na mesa.</p></div>
+  <button class="btn" onclick="print()">Imprimir</button>
+</div>
+<div class="folha" id="folha"></div>
+<script src="supabase.js"></script>
+<script src="qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="chat.js"></script>
+<script>
+(async function () {
+  const { sb } = window.BBchat;
+  const base = location.origin + location.pathname.replace(/qr\.html$/, "");
+  const { data } = await sb.from("equipes_publicas").select("id,slug,nome,reserva").order("id");
+  const lista = (data || []).filter(e => e.slug !== "demo" && !e.reserva);
+  const folha = document.getElementById("folha");
+  folha.innerHTML = lista.map(e => `<div class="cartao">
+    <div class="l">BYTE BURGER · INTELI DAY</div>
+    <div class="n">${String(e.id).padStart(2, "0")}</div>
+    <canvas id="q${e.id}" width="180" height="180"></canvas>
+    <div class="t">Peça seu lanche aqui</div>
+    <div class="s">Escaneie, monte o pedido e converse com a atendente virtual desta estação.</div>
+    <div class="u">${base}?e=${e.slug}</div>
+  </div>`).join("");
+  lista.forEach(e => QRCode.toCanvas(document.getElementById("q" + e.id), base + "?e=" + e.slug, { width: 180, margin: 1, color: { dark: "#2e2640", light: "#ffffff" } }));
+})();
+</script>
+</body>
+</html>
